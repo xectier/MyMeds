@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>MyMeds – Smart Medicine Reminder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand-left">
+        <div class="logo-pill">
+          <svg class="logo-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="3" width="4" height="18" rx="2" fill="currentColor"/>
+            <rect x="3" y="10" width="18" height="4" rx="2" fill="currentColor"/>
+            <circle cx="12" cy="12" r="2.5" fill="white"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">MyMeds</div>
+          <div class="brand-sub">your ultimate medicine taking guider</div>
+        </div>
+      </div>
+      <div class="time-display">
+        <span id="currentDate"></span>
+        <span id="currentTime" class="small"></span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="panel">
+        <div class="panel-title">
+          <h2>
+            Today’s reminders
+            <span class="chip-title" id="todayCountChip">0 active</span>
+          </h2>
+          <span id="editHint">Add or edit medicines in this section.</span>
+        </div>
+
+        <form id="reminderForm">
+          <div class="form-group">
+            <label for="medicineName">Medicine*</label>
+            <input id="medicineName" type="text" placeholder="e.g. Paracetamol" required />
+          </div>
+
+          <div class="form-group">
+            <label for="purpose">Purpose</label>
+            <input id="purpose" type="text" placeholder="e.g. Fever, headache" />
+          </div>
+
+          <div class="form-group">
+            <label for="dosage">Dosage</label>
+            <input id="dosage" type="text" placeholder="e.g. 1 tablet" />
+          </div>
+
+          <div class="form-group">
+            <label for="time">Time*</label>
+            <input id="time" type="time" required />
+          </div>
+
+          <div class="form-group">
+            <label for="frequency">Schedule*</label>
+            <select id="frequency">
+              <option value="daily">Every day</option>
+              <option value="weekdays">Weekdays only</option>
+              <option value="custom">Custom days (weekly)</option>
+              <option value="monthly">Monthly (same day)</option>
+              <option value="once">One time (pick date)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="startDate">Start date</label>
+            <input id="startDate" type="date" />
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">End date</label>
+            <input id="endDate" type="date" />
+          </div>
+
+          <div class="form-group">
+            <label>&nbsp;</label>
+            <button id="cancelEditBtn" type="button" class="btn-small btn-outline btn-with-icon" style="display:none;">
+              <span class="btn-icon btn-icon-cancel"></span>
+              Cancel edit
+            </button>
+          </div>
+
+          <div class="schedule-extra">
+            <div id="customDaysContainer" style="display:none;">
+              <span>Days:</span>
+              <div class="days-row" id="customDaysRow"></div>
+            </div>
+
+            <div id="onceDateContainer" style="display:none;">
+              <span>One-time date:</span>
+              <input id="onceDate" type="date" />
+            </div>
+
+            <span class="info-tag">No past dates allowed. Editing any medicine updates all sections.</span>
+          </div>
+
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <button type="submit" class="btn-primary btn-with-icon" id="submitBtn">
+              <span class="btn-icon btn-icon-add"></span>
+              Add medicine reminder
+            </button>
+          </div>
+        </form>
+
+        <div class="reminders" id="todayList">
+          <div class="empty-state">
+            <span>No reminders for today yet.</span>
+            Add a medicine above to see today’s schedule.
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <h2>MyMeds overview</h2>
+          <span>My medicines, missed dosages and alarm actions</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="medsTab">My medicines</button>
+          <button class="tab-btn" data-tab="missedTab">Missed dosages</button>
+          <button class="tab-btn" data-tab="alarmTab">Alarm & settings</button>
+        </div>
+
+        <div id="medsTab" class="tab-section active">
+          <div class="reminders" id="medicinesList"></div>
+        </div>
+
+        <div id="missedTab" class="tab-section">
+          <div class="reminders" id="missedList"></div>
+        </div>
+
+        <div id="alarmTab" class="tab-section">
+          <div class="reminders">
+            <div class="card-main" style="margin-bottom:8px;">
+              <div class="card-sub">
+                This alarm will show a blue popup and ring until you choose an action:
+                Take, Snooze, or Cancel. Cancelled doses move automatically into Missed Dosages.
+              </div>
+            </div>
+            <button id="previewAlarmBtn" class="btn-small btn-soft btn-with-icon" type="button">
+              <span class="btn-icon btn-icon-bell"></span>
+              Preview alarm
+            </button>
+            <button id="clearAllBtn" class="btn-small btn-danger btn-with-icon" type="button" style="margin-left:6px;">
+              <span class="btn-icon btn-icon-delete"></span>
+              Clear all medicines
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>
+        <strong>MyMeds:</strong> light blue medical theme for clean reminders and alarms.
+      </div>
+      <div id="totalSummary"></div>
+    </div>
+  </div>
+
+  <div id="alarmModalBackdrop" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">
+          <div class="modal-pill"></div>
+          Time for your medicine
+        </div>
+        <button id="closeModalBtn" class="btn-modal btn-modal-secondary btn-with-icon" type="button">
+          <span class="btn-icon btn-icon-cancel"></span>
+          Close
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="modalTextMain"><strong>Medicine name</strong> – dosage & purpose</div>
+        <div id="modalTime" class="modal-time"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="takeBtn" class="btn-modal btn-modal-primary btn-with-icon" type="button">
+          <span class="btn-icon btn-icon-check"></span>
+          Take
+        </button>
+        <button id="snoozeBtn" class="btn-modal btn-modal-warn btn-with-icon" type="button">
+          <span class="btn-icon btn-icon-snooze"></span>
+          Snooze 5 min
+        </button>
+        <button id="cancelDoseBtn" class="btn-modal btn-modal-danger btn-with-icon" type="button">
+          <span class="btn-icon btn-icon-cancel"></span>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
